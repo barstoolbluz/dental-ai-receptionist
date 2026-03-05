@@ -1,0 +1,829 @@
+{
+  "lockfile-version": 1,
+  "manifest": {
+    "version": 1,
+    "install": {
+      "curl": {
+        "pkg-path": "curl"
+      },
+      "git": {
+        "pkg-path": "git"
+      },
+      "jq": {
+        "pkg-path": "jq"
+      },
+      "python311": {
+        "pkg-path": "python311Full"
+      },
+      "sqlite": {
+        "pkg-path": "sqlite"
+      },
+      "uv": {
+        "pkg-path": "uv"
+      }
+    },
+    "vars": {
+      "APP_ENV": "development",
+      "APP_HOST": "0.0.0.0",
+      "APP_NAME": "dental-ai-receptionist",
+      "APP_PORT": "8080",
+      "DATABASE_URL": "sqlite:///$FLOX_ENV_CACHE/dental_ai.db",
+      "LOG_DIR": "$FLOX_ENV_CACHE/logs",
+      "LOG_LEVEL": "info",
+      "META_PAGE_ACCESS_TOKEN": "${META_PAGE_ACCESS_TOKEN:-}",
+      "META_WEBHOOK_VERIFY_TOKEN": "${META_WEBHOOK_VERIFY_TOKEN:-dental_webhook_2024}",
+      "NEXHEALTH_API_KEY": "${NEXHEALTH_API_KEY:-}",
+      "OPENAI_API_KEY": "${OPENAI_API_KEY:-}",
+      "RINGCENTRAL_CLIENT_ID": "${RINGCENTRAL_CLIENT_ID:-}",
+      "RINGCENTRAL_CLIENT_SECRET": "${RINGCENTRAL_CLIENT_SECRET:-}"
+    },
+    "hook": {
+      "on-activate": "  # Create necessary directories\n  mkdir -p \"$FLOX_ENV_CACHE/logs\"\n  mkdir -p \"$FLOX_ENV_CACHE/data\"\n\n  # Initialize Python virtual environment if needed\n  if [ ! -d \"$FLOX_ENV_CACHE/venv\" ]; then\n    echo \"Setting up Python virtual environment...\"\n    uv venv \"$FLOX_ENV_CACHE/venv\" --python python3.11\n  fi\n\n  # Install/update Python dependencies\n  if [ -f \"$FLOX_ENV_PROJECT/requirements.txt\" ]; then\n    echo \"Installing Python dependencies...\"\n    uv pip install --python \"$FLOX_ENV_CACHE/venv/bin/python\" -r \"$FLOX_ENV_PROJECT/requirements.txt\" --quiet\n  fi\n\n  # Initialize database if it doesn't exist\n  if [ ! -f \"$FLOX_ENV_CACHE/dental_ai.db\" ]; then\n    echo \"Initializing database...\"\n    if [ -f \"$FLOX_ENV_PROJECT/src/init_db.py\" ]; then\n      \"$FLOX_ENV_CACHE/venv/bin/python\" \"$FLOX_ENV_PROJECT/src/init_db.py\"\n    fi\n  fi\n\n  echo \"Dental AI Receptionist environment activated!\"\n  echo \"\"\n  echo \"Available commands:\"\n  echo \"  run-demo    - Launch interactive MVP demo (recommended)\"\n  echo \"  start-server - Start production service\"\n  echo \"  check-apis  - Check API connections\"\n  echo \"  run-tests   - Execute tests\"\n  echo \"\"\n  echo \"To start the demo, run: run-demo\"\n"
+    },
+    "profile": {
+      "common": "  # Activate Python virtual environment\n  [ -f \"$FLOX_ENV_CACHE/venv/bin/activate\" ] && source \"$FLOX_ENV_CACHE/venv/bin/activate\"\n\n  # Helper functions\n  start-server() {\n    echo \"Starting Dental AI Receptionist server...\"\n    cd \"$FLOX_ENV_PROJECT\"\n    exec python -m uvicorn src.main:app --host \"$APP_HOST\" --port \"$APP_PORT\" --reload\n  }\n\n  run-tests() {\n    echo \"Running tests...\"\n    cd \"$FLOX_ENV_PROJECT\"\n    python -m pytest tests/ -v\n  }\n\n  check-apis() {\n    echo \"Checking API connections...\"\n    cd \"$FLOX_ENV_PROJECT\"\n    python src/check_apis.py\n  }\n\n  run-demo() {\n    echo \"Starting MVP Demo Interface...\"\n    echo \"Open http://localhost:8080 in your browser\"\n    cd \"$FLOX_ENV_PROJECT\"\n    python -m uvicorn src.demo_app:app --host 0.0.0.0 --port 8080 --reload\n  }\n"
+    },
+    "options": {},
+    "services": {
+      "dental-ai-service": {
+        "command": "  [ -f \"$FLOX_ENV_CACHE/venv/bin/activate\" ] && source \"$FLOX_ENV_CACHE/venv/bin/activate\"\n  cd \"$FLOX_ENV_PROJECT\"\n  exec python -m uvicorn src.main:app --host \"$APP_HOST\" --port \"$APP_PORT\" 2>&1 | tee -a \"$LOG_DIR/service.log\"\n",
+        "is-daemon": false,
+        "shutdown": {
+          "command": "kill -TERM $FLOX_SERVICE_PID"
+        }
+      }
+    }
+  },
+  "packages": [
+    {
+      "attr_path": "curl",
+      "broken": false,
+      "derivation": "/nix/store/81d8mph4k79r1vcmi6z48j8vjlcbg12d-curl-8.14.1.drv",
+      "description": "Command line tool for transferring files with URL syntax",
+      "install_id": "curl",
+      "license": "curl",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "curl-8.14.1",
+      "pname": "curl",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T02:02:27.140311Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "8.14.1",
+      "outputs_to_install": [
+        "bin",
+        "man"
+      ],
+      "outputs": {
+        "bin": "/nix/store/gv7qf6zgiarqg83hvmpmhp8kzlq628zd-curl-8.14.1-bin",
+        "dev": "/nix/store/lfmmix1810nsl1q3930mpm264n5c2ray-curl-8.14.1-dev",
+        "devdoc": "/nix/store/a91ckfijdqm91v2c91pfrlbbnw3znadk-curl-8.14.1-devdoc",
+        "man": "/nix/store/jqimaqnzbnd8z4zfhddiy6jgl1m4xik1-curl-8.14.1-man",
+        "out": "/nix/store/gbxp56ql5b5dpa8y3v0fzrznk33adw9b-curl-8.14.1"
+      },
+      "system": "aarch64-darwin",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "curl",
+      "broken": false,
+      "derivation": "/nix/store/wlvc10q7iw4wl74c9avpviw6yb6a2aw9-curl-8.14.1.drv",
+      "description": "Command line tool for transferring files with URL syntax",
+      "install_id": "curl",
+      "license": "curl",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "curl-8.14.1",
+      "pname": "curl",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T02:33:14.637342Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "8.14.1",
+      "outputs_to_install": [
+        "bin",
+        "man"
+      ],
+      "outputs": {
+        "bin": "/nix/store/wwjs1l3w5m75lnrg77z616wksv0dv52z-curl-8.14.1-bin",
+        "debug": "/nix/store/5dhc1gi13dr85jg60dyn0lhf5vr40zy8-curl-8.14.1-debug",
+        "dev": "/nix/store/mhyhay7b3fw6a1bvfip8mgnayv0z2h91-curl-8.14.1-dev",
+        "devdoc": "/nix/store/1l66zjvny49b9f91b3m3i2ma0d0j0hnb-curl-8.14.1-devdoc",
+        "man": "/nix/store/b43y4gd0xbs1faryixgy7ixvwg8ywhhy-curl-8.14.1-man",
+        "out": "/nix/store/aymgaf1ypv80dksz2hi1fl21s94v11wd-curl-8.14.1"
+      },
+      "system": "aarch64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "curl",
+      "broken": false,
+      "derivation": "/nix/store/0pgl5y22c76qndn3lj69wnxr0pdnks5m-curl-8.14.1.drv",
+      "description": "Command line tool for transferring files with URL syntax",
+      "install_id": "curl",
+      "license": "curl",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "curl-8.14.1",
+      "pname": "curl",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T03:01:03.786676Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "8.14.1",
+      "outputs_to_install": [
+        "bin",
+        "man"
+      ],
+      "outputs": {
+        "bin": "/nix/store/kfc5ydqp53wyvyws3p2ar5175g2zxqsh-curl-8.14.1-bin",
+        "dev": "/nix/store/nllwkirra47hcwv4zj94qb63sz7r317y-curl-8.14.1-dev",
+        "devdoc": "/nix/store/yrzww474vdg58ym8zn57na7lkiw0igp2-curl-8.14.1-devdoc",
+        "man": "/nix/store/f1lhxjjbylb22vhn9nk7h5c0wm15l4g8-curl-8.14.1-man",
+        "out": "/nix/store/rg8k06q1h2rqr8i93a1pgi9jd4xk7zj2-curl-8.14.1"
+      },
+      "system": "x86_64-darwin",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "curl",
+      "broken": false,
+      "derivation": "/nix/store/v79ssbjq7rpqv2n423q630wz21dg3cq1-curl-8.14.1.drv",
+      "description": "Command line tool for transferring files with URL syntax",
+      "install_id": "curl",
+      "license": "curl",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "curl-8.14.1",
+      "pname": "curl",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T03:33:43.044389Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "8.14.1",
+      "outputs_to_install": [
+        "bin",
+        "man"
+      ],
+      "outputs": {
+        "bin": "/nix/store/vdl7fgasaimqnkr47xw8vq7alafv9zyx-curl-8.14.1-bin",
+        "debug": "/nix/store/q6awxfxbahmlwlfn2972znhwi2ixw4f0-curl-8.14.1-debug",
+        "dev": "/nix/store/adykv8rsphd1c0hd2345yvvpn5yb6s2r-curl-8.14.1-dev",
+        "devdoc": "/nix/store/6r6ccb6zwdq5zbx9c7gpk8qwg5idsf2v-curl-8.14.1-devdoc",
+        "man": "/nix/store/bsga1570f0sxs832blngxcb7jcc706mw-curl-8.14.1-man",
+        "out": "/nix/store/ndk4rmzynqrms8sknjk8viibd6lldqa8-curl-8.14.1"
+      },
+      "system": "x86_64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "git",
+      "broken": false,
+      "derivation": "/nix/store/yimqxnjr2llky01qrvl573f33jw3cbnl-git-2.50.1.drv",
+      "description": "Distributed version control system",
+      "install_id": "git",
+      "license": "GPL-2.0",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "git-2.50.1",
+      "pname": "git",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T02:02:27.811898Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "2.50.1",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "doc": "/nix/store/36rqvcm3q9jdbzysr6x6si9i15yyy9yh-git-2.50.1-doc",
+        "out": "/nix/store/56avrmkafl3ymr5azsgx4lagzrhc79nd-git-2.50.1"
+      },
+      "system": "aarch64-darwin",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "git",
+      "broken": false,
+      "derivation": "/nix/store/cag2vmqfhk084vksp1sm91knr5vj08l5-git-2.50.1.drv",
+      "description": "Distributed version control system",
+      "install_id": "git",
+      "license": "GPL-2.0",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "git-2.50.1",
+      "pname": "git",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T02:33:15.577218Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "2.50.1",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "debug": "/nix/store/ln77l8pbk2gyvavr0lgb45xq4i4y5f2p-git-2.50.1-debug",
+        "doc": "/nix/store/i8gjlj5vpcllwpkw53lzxl2wa8j7vlld-git-2.50.1-doc",
+        "out": "/nix/store/jpadzfxc9zz3cacng4wlyn6vzhgf3mga-git-2.50.1"
+      },
+      "system": "aarch64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "git",
+      "broken": false,
+      "derivation": "/nix/store/wrk624mik2q1kg5nf70bjxsnbj6sj76a-git-2.50.1.drv",
+      "description": "Distributed version control system",
+      "install_id": "git",
+      "license": "GPL-2.0",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "git-2.50.1",
+      "pname": "git",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T03:01:04.387006Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "2.50.1",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "doc": "/nix/store/axw33im2q7q6bi3j8cbhi139n9k1q9zb-git-2.50.1-doc",
+        "out": "/nix/store/h32rn7zl7ac3jl0iidf7ll3rwj81961x-git-2.50.1"
+      },
+      "system": "x86_64-darwin",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "git",
+      "broken": false,
+      "derivation": "/nix/store/nzkqrgvy8zxsw70b7aswr7knckip7s3h-git-2.50.1.drv",
+      "description": "Distributed version control system",
+      "install_id": "git",
+      "license": "GPL-2.0",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "git-2.50.1",
+      "pname": "git",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T03:33:44.131786Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "2.50.1",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "debug": "/nix/store/xipypc58mgavflc7am3m28sk9hpczwf6-git-2.50.1-debug",
+        "doc": "/nix/store/64fvclm5bwrp7zff8wa3cl8z6lhczc9s-git-2.50.1-doc",
+        "out": "/nix/store/zhv8ib8y1zfi76afddfnp8fmm562bgaa-git-2.50.1"
+      },
+      "system": "x86_64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "jq",
+      "broken": false,
+      "derivation": "/nix/store/zqd2z3fa48zr98qhddyj5wlk031wh0kq-jq-1.8.1.drv",
+      "description": "Lightweight and flexible command-line JSON processor",
+      "install_id": "jq",
+      "license": "MIT",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "jq-1.8.1",
+      "pname": "jq",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T02:02:41.839085Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "1.8.1",
+      "outputs_to_install": [
+        "bin",
+        "man"
+      ],
+      "outputs": {
+        "bin": "/nix/store/w58c3ip3177vib3zwnmnjk5q62hvfjqz-jq-1.8.1-bin",
+        "dev": "/nix/store/6s1b8zijf2da8z9almmbj03q3cvsxfj9-jq-1.8.1-dev",
+        "doc": "/nix/store/jm4vj77050w20j6yvdqs2v1m1rijfxm4-jq-1.8.1-doc",
+        "man": "/nix/store/fsmvyf3jillx23yva2s0x6a3sqaikn6p-jq-1.8.1-man",
+        "out": "/nix/store/6daa29j12p685v0hjjvpmgyaw7s1ki1c-jq-1.8.1"
+      },
+      "system": "aarch64-darwin",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "jq",
+      "broken": false,
+      "derivation": "/nix/store/n7mssqkgfcw2pavpm8sixviz9mc828nl-jq-1.8.1.drv",
+      "description": "Lightweight and flexible command-line JSON processor",
+      "install_id": "jq",
+      "license": "MIT",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "jq-1.8.1",
+      "pname": "jq",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T02:33:34.533798Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "1.8.1",
+      "outputs_to_install": [
+        "bin",
+        "man"
+      ],
+      "outputs": {
+        "bin": "/nix/store/wj8p5vi36byghrql6bnf0gpihg3svvfs-jq-1.8.1-bin",
+        "dev": "/nix/store/sy1c0mn7i252q0fl4sb7wi9pmmh3i62w-jq-1.8.1-dev",
+        "doc": "/nix/store/9qsajlyf8z3a6v3bj2rs7jgrf5ak62if-jq-1.8.1-doc",
+        "man": "/nix/store/434b433il6zpfqm9rh186s53zrciabzl-jq-1.8.1-man",
+        "out": "/nix/store/p4wg89cb7cp3y7nhg5yr9az5jq3yb8zb-jq-1.8.1"
+      },
+      "system": "aarch64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "jq",
+      "broken": false,
+      "derivation": "/nix/store/4q8k2k8r2l0wj262pdx16cl4rqyjjjaj-jq-1.8.1.drv",
+      "description": "Lightweight and flexible command-line JSON processor",
+      "install_id": "jq",
+      "license": "MIT",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "jq-1.8.1",
+      "pname": "jq",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T03:01:18.619552Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "1.8.1",
+      "outputs_to_install": [
+        "bin",
+        "man"
+      ],
+      "outputs": {
+        "bin": "/nix/store/w3r19qhq4fbial36vj6j4zdmckqv1m2j-jq-1.8.1-bin",
+        "dev": "/nix/store/bnh7l9iy9h71q75chqaz0x9fa6dy0084-jq-1.8.1-dev",
+        "doc": "/nix/store/lyj62ahnpzcv1d9k09j8k0bi3npzy7zd-jq-1.8.1-doc",
+        "man": "/nix/store/3h0n4p1177z5lj0dsc833zj2ddw4a0hz-jq-1.8.1-man",
+        "out": "/nix/store/z6088a44wiz7c1kna3kg16293i1pagmh-jq-1.8.1"
+      },
+      "system": "x86_64-darwin",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "jq",
+      "broken": false,
+      "derivation": "/nix/store/p5wq44q07ypfv051rcg6y06s8rcpa3n0-jq-1.8.1.drv",
+      "description": "Lightweight and flexible command-line JSON processor",
+      "install_id": "jq",
+      "license": "MIT",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "jq-1.8.1",
+      "pname": "jq",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T03:34:04.268284Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "1.8.1",
+      "outputs_to_install": [
+        "bin",
+        "man"
+      ],
+      "outputs": {
+        "bin": "/nix/store/zjl3cfsqvwiz2g943sm15n1gghv793m3-jq-1.8.1-bin",
+        "dev": "/nix/store/584l6a129xvxbjkz724ny5fnv9xl09sb-jq-1.8.1-dev",
+        "doc": "/nix/store/rxa10gksvxczsq4ffi74xpkqy2sivcw6-jq-1.8.1-doc",
+        "man": "/nix/store/xvv5ss0sb0y0bfi7m19smls37afsxmvi-jq-1.8.1-man",
+        "out": "/nix/store/glvwssbdc7czjxb7nc4s0lmxacirw277-jq-1.8.1"
+      },
+      "system": "x86_64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "python311Full",
+      "broken": false,
+      "derivation": "/nix/store/g9ski5fgys5c0q9yqddrxp5mpcbhxgvl-python3-3.11.13.drv",
+      "description": "High-level dynamically-typed programming language",
+      "install_id": "python311",
+      "license": "Python-2.0",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "python3-3.11.13",
+      "pname": "python311Full",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T02:03:06.181891Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "python3-3.11.13",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/21wx7nisysmrg3ina7lp7a5w6ska2rbc-python3-3.11.13"
+      },
+      "system": "aarch64-darwin",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "python311Full",
+      "broken": false,
+      "derivation": "/nix/store/0y8gzaccgas75fxwvprs0rg0vzmlrymr-python3-3.11.13.drv",
+      "description": "High-level dynamically-typed programming language",
+      "install_id": "python311",
+      "license": "Python-2.0",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "python3-3.11.13",
+      "pname": "python311Full",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T02:34:13.939475Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "python3-3.11.13",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "debug": "/nix/store/8vh5r9clxhjvc1r0nf8rjzqj4wmwwpmg-python3-3.11.13-debug",
+        "out": "/nix/store/mnhn2lxw2pkwb91qik4rlwqyqqpg96gk-python3-3.11.13"
+      },
+      "system": "aarch64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "python311Full",
+      "broken": false,
+      "derivation": "/nix/store/d6jnvv9k4fzhl6bxshmd7hgiv7db8acb-python3-3.11.13.drv",
+      "description": "High-level dynamically-typed programming language",
+      "install_id": "python311",
+      "license": "Python-2.0",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "python3-3.11.13",
+      "pname": "python311Full",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T03:01:43.601821Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "python3-3.11.13",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/19m9rhgj9j1zcg1q3j4r2bd9y1jh0vpg-python3-3.11.13"
+      },
+      "system": "x86_64-darwin",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "python311Full",
+      "broken": false,
+      "derivation": "/nix/store/j70lgcp37063s1ys9pm6z5r7888gpwsj-python3-3.11.13.drv",
+      "description": "High-level dynamically-typed programming language",
+      "install_id": "python311",
+      "license": "Python-2.0",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "python3-3.11.13",
+      "pname": "python311Full",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T03:34:47.035105Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "python3-3.11.13",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "debug": "/nix/store/rr2adfxzjbkzakzjbjjvc3xi2yvcqshr-python3-3.11.13-debug",
+        "out": "/nix/store/y3kf2zx3a1d5gii8zaf9k19mh4qjzql0-python3-3.11.13"
+      },
+      "system": "x86_64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "sqlite",
+      "broken": false,
+      "derivation": "/nix/store/d3852ilzczwwjbzxh7s3cjs3i62cbisp-sqlite-3.50.2.drv",
+      "description": "Self-contained, serverless, zero-configuration, transactional SQL database engine",
+      "install_id": "sqlite",
+      "license": "Public Domain",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "sqlite-3.50.2",
+      "pname": "sqlite",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T02:04:13.853172Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "3.50.2",
+      "outputs_to_install": [
+        "bin",
+        "man"
+      ],
+      "outputs": {
+        "bin": "/nix/store/q0z7ffak6n4g1rhd9nmnic2qpiy73adb-sqlite-3.50.2-bin",
+        "dev": "/nix/store/v071dbay1rra2x6zj6jn32i0lfhyhzmj-sqlite-3.50.2-dev",
+        "doc": "/nix/store/c8k8a14rq6hp38622ijiswgpwj5ljcxh-sqlite-3.50.2-doc",
+        "man": "/nix/store/kvccy36ai4rx06m33nr3mpygnb4xy3yr-sqlite-3.50.2-man",
+        "out": "/nix/store/52zrkvycfb8jjpbj36gm0bxqlibaxhkn-sqlite-3.50.2"
+      },
+      "system": "aarch64-darwin",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "sqlite",
+      "broken": false,
+      "derivation": "/nix/store/xvwih7583shq57iwmml7xhxfsgib7b2c-sqlite-3.50.2.drv",
+      "description": "Self-contained, serverless, zero-configuration, transactional SQL database engine",
+      "install_id": "sqlite",
+      "license": "Public Domain",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "sqlite-3.50.2",
+      "pname": "sqlite",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T02:35:38.182184Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "3.50.2",
+      "outputs_to_install": [
+        "bin",
+        "man"
+      ],
+      "outputs": {
+        "bin": "/nix/store/fkjf8xcxr34dvz7wzgg0as12630jq2gx-sqlite-3.50.2-bin",
+        "debug": "/nix/store/p4ylcbz1dr8gxpsiwwn18pmf4y4lhnzf-sqlite-3.50.2-debug",
+        "dev": "/nix/store/l0p21b9yk761k3z7k98zhhwzmv76j1z7-sqlite-3.50.2-dev",
+        "doc": "/nix/store/7xsxr40hdiyjjd90yp46n59zj0z4gkyd-sqlite-3.50.2-doc",
+        "man": "/nix/store/i1rh4awr76nms6y6ybw8jg2iqfdpc1xc-sqlite-3.50.2-man",
+        "out": "/nix/store/7p4wg5ymgkfpzmhmrhyzc4k7dxz213ym-sqlite-3.50.2"
+      },
+      "system": "aarch64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "sqlite",
+      "broken": false,
+      "derivation": "/nix/store/n1m2nbfdw88cx0xi4qvpsnsanpxxg597-sqlite-3.50.2.drv",
+      "description": "Self-contained, serverless, zero-configuration, transactional SQL database engine",
+      "install_id": "sqlite",
+      "license": "Public Domain",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "sqlite-3.50.2",
+      "pname": "sqlite",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T03:02:55.768831Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "3.50.2",
+      "outputs_to_install": [
+        "bin",
+        "man"
+      ],
+      "outputs": {
+        "bin": "/nix/store/3z0nzp8gp5c209m0ihfwbnfqmlqg409x-sqlite-3.50.2-bin",
+        "dev": "/nix/store/m245j19jczmhbl3gw7j7f5jsxlgcp1kz-sqlite-3.50.2-dev",
+        "doc": "/nix/store/hlzzn67ibv8lz5azcrrjw7713i63cfcq-sqlite-3.50.2-doc",
+        "man": "/nix/store/g78nsm7q47aqk63sf3l3f2l2lzna0pcf-sqlite-3.50.2-man",
+        "out": "/nix/store/n3wpr7414h4c8z3x40x3b37mkflpgsy2-sqlite-3.50.2"
+      },
+      "system": "x86_64-darwin",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "sqlite",
+      "broken": false,
+      "derivation": "/nix/store/qlhwrax8nq8vm3jkmdk54vk963cvcl1g-sqlite-3.50.2.drv",
+      "description": "Self-contained, serverless, zero-configuration, transactional SQL database engine",
+      "install_id": "sqlite",
+      "license": "Public Domain",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "sqlite-3.50.2",
+      "pname": "sqlite",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T03:36:15.727899Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "3.50.2",
+      "outputs_to_install": [
+        "bin",
+        "man"
+      ],
+      "outputs": {
+        "bin": "/nix/store/bv54vb10vhaj4r9bd2yxwqjl1wyrm3lm-sqlite-3.50.2-bin",
+        "debug": "/nix/store/jmqam5jm7xwa8v6w1wxp7a3br7bnmk13-sqlite-3.50.2-debug",
+        "dev": "/nix/store/xmq1vl80xnvkg0mpj824dpp97nlhbr5h-sqlite-3.50.2-dev",
+        "doc": "/nix/store/3rkgaadmmk5cmg6ksax1qa0j9i4piagy-sqlite-3.50.2-doc",
+        "man": "/nix/store/1gngwq8lcap1n5224v2f24zqwk697i22-sqlite-3.50.2-man",
+        "out": "/nix/store/7l3i8gvsh4gxzmivw1yr56ngz0xsn7nv-sqlite-3.50.2"
+      },
+      "system": "x86_64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "uv",
+      "broken": false,
+      "derivation": "/nix/store/hmfaaf8d4m8p90lm3r0aicwjic4mxkpf-uv-0.8.6.drv",
+      "description": "Extremely fast Python package installer and resolver, written in Rust",
+      "install_id": "uv",
+      "license": "[ Apache-2.0, MIT ]",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "uv-0.8.6",
+      "pname": "uv",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T02:04:45.611787Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "0.8.6",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/hxazvw40v90nic1yjx23cdkj6hqqlywa-uv-0.8.6"
+      },
+      "system": "aarch64-darwin",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "uv",
+      "broken": false,
+      "derivation": "/nix/store/s1ax1wx2hdbmxfmhi1hmx3apg7x7yfgk-uv-0.8.6.drv",
+      "description": "Extremely fast Python package installer and resolver, written in Rust",
+      "install_id": "uv",
+      "license": "[ Apache-2.0, MIT ]",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "uv-0.8.6",
+      "pname": "uv",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T02:36:18.960387Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "0.8.6",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/li6y1v2mjj30fd5prwkawidq5lcn9ja9-uv-0.8.6"
+      },
+      "system": "aarch64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "uv",
+      "broken": false,
+      "derivation": "/nix/store/gpcsbyxr8sp8r5l0dcla22sip110b7sd-uv-0.8.6.drv",
+      "description": "Extremely fast Python package installer and resolver, written in Rust",
+      "install_id": "uv",
+      "license": "[ Apache-2.0, MIT ]",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "uv-0.8.6",
+      "pname": "uv",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T03:03:30.490792Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "0.8.6",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/l37rdvvgc46jpydmyrwlxfhrslbfcnpm-uv-0.8.6"
+      },
+      "system": "x86_64-darwin",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "uv",
+      "broken": false,
+      "derivation": "/nix/store/f6q6yz695fsxay19rd8lws833955mm5v-uv-0.8.6.drv",
+      "description": "Extremely fast Python package installer and resolver, written in Rust",
+      "install_id": "uv",
+      "license": "[ Apache-2.0, MIT ]",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "name": "uv-0.8.6",
+      "pname": "uv",
+      "rev": "b599843bad24621dcaa5ab60dac98f9b0eb1cabe",
+      "rev_count": 858212,
+      "rev_date": "2025-09-08T16:06:28Z",
+      "scrape_date": "2025-09-10T03:36:57.324771Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "0.8.6",
+      "outputs_to_install": [
+        "out",
+        "out",
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/hxvcjq4a053l4gm8asl4ynjyhlz2azib-uv-0.8.6"
+      },
+      "system": "x86_64-linux",
+      "group": "toplevel",
+      "priority": 5
+    }
+  ]
+}

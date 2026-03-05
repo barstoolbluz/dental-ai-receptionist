@@ -1,0 +1,36 @@
+# Core Framework
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+pydantic==2.5.3
+python-multipart==0.0.6
+
+# Database
+sqlalchemy==2.0.25
+aiosqlite==0.19.0
+
+# API Integrations
+httpx==0.26.0
+twilio==8.11.0
+requests==2.31.0
+aiohttp==3.9.1
+
+# AI/LLM
+openai==1.9.0
+tiktoken==0.5.2
+
+# Utils
+python-dateutil==2.8.2
+pytz==2023.3
+python-dotenv==1.0.0
+phonenumbers==8.13.27
+
+# Logging & Monitoring
+loguru==0.7.2
+prometheus-client==0.19.0
+
+# Testing
+pytest==7.4.4
+pytest-asyncio==0.21.1
+
+# Background Tasks
+apscheduler==3.10.4
